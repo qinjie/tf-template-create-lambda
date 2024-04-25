@@ -1,0 +1,5 @@
+lambda_function/*.zip
+lambda_layer/*.zip
+lambda_layer/layer/python
+.terraform
+.terraform.lock.hcl
