@@ -9,21 +9,30 @@ data "aws_iam_policy_document" "assume_role" {
   }
 }
 
-data "aws_iam_policy_document" "sqs" {
-  statement {
-    effect = "Allow"
-    actions = [
-      "sqs:*",
-      "logs:*",
-      "xray:*"
-    ]
-    resources = ["*"]
-  }
-}
-
 resource "aws_iam_role" "iam_for_lambda" {
   name               = "iam_lambda_${var.project}"
   assume_role_policy = data.aws_iam_policy_document.assume_role.json
+}
+
+resource "aws_iam_role_policy" "lambda" {
+  name = "lambda-permissions"
+  role = aws_iam_role.iam_for_lambda.name
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Action = [
+          "logs:CreateLogGroup",
+          "logs:CreateLogStream",
+          "logs:PutLogEvents",
+          "s3:*",
+          "athena:*"
+        ]
+        Effect   = "Allow"
+        Resource = "*"
+      },
+    ]
+  })
 }
 
 locals {
